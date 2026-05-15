@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920,initial-scale=1">
+<title>Brasil Cadastro — SDR 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100vh;overflow:hidden;background:#0a0c14;font-family:'Barlow Condensed',sans-serif;color:#fff;background-image:radial-gradient(ellipse at top,#1a2240 0%,#0a0c14 70%)}
+
+/* GRID RESPONSIVO */
+.page{
+  width:100%;height:100vh;
+  padding:6px;
+  display:grid;
+  grid-template-rows:42px 24px 150px 1fr 78px 34px;
+  gap:5px;
+}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:#0a0c14;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.spin{width:44px;height:44px;border:3px solid #1a2240;border-top-color:#C8860A;border-radius:50%;animation:spin .9s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltxt{font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9DBFE8}
+.lsub{font-size:11px;color:#475569;margin-top:4px}
+
+/* HEADER */
+.header{display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:rgba(28,43,74,0.95);border-radius:8px;border:1px solid #2D4A7A}
+.h-brand{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;letter-spacing:3px}
+.h-brand b{color:#C8860A;font-weight:700}
+.h-mid{text-align:center}
+.h-op{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px}
+.h-sub{font-size:10px;color:#9DBFE8;letter-spacing:2px;text-transform:uppercase}
+.h-right{text-align:right}
+.h-data{font-size:11px;font-weight:700;color:#9DBFE8}
+.h-btn{font-size:10px;cursor:pointer;background:none;border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-decoration:underline;color:#9DBFE8;display:block;margin-top:1px}
+
+/* MES BAR */
+.mes-bar{display:flex;gap:4px;justify-content:center;align-items:center}
+.mb{padding:2px 10px;border-radius:20px;border:1px solid #2D4A7A;background:transparent;font-size:10px;font-weight:700;color:#9DBFE8;cursor:pointer;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase}
+.mb.on{background:#C8860A;color:#fff;border-color:#C8860A}
+
+/* TOPO: dias + reuniões */
+.topo{display:grid;grid-template-columns:380px 1fr;gap:5px;height:150px}
+
+.dias-box{background:rgba(17,24,39,0.92);border-radius:8px;border:1px solid #1E293B;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.dias-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#C8860A,transparent)}
+.dias-label{font-size:10px;color:#9DBFE8;letter-spacing:3px;text-transform:uppercase}
+.dias-num{font-family:'Oswald',sans-serif;font-size:54px;font-weight:700;line-height:1;border-radius:8px;padding:2px 26px}
+.dn-red{background:#991B1B;box-shadow:0 0 40px rgba(153,27,27,.7);animation:pr 1.5s infinite}
+.dn-blue{background:#1C2B4A}
+.dn-green{background:#166534}
+@keyframes pr{0%,100%{box-shadow:0 0 15px rgba(153,27,27,.4)}50%{box-shadow:0 0 60px rgba(153,27,27,.9)}}
+.dias-sub{font-size:10px;color:#9DBFE8;letter-spacing:2px;text-transform:uppercase}
+.dias-msg{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.blink{animation:bk 1.2s infinite}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.3}}
+
+.reun-box{background:rgba(17,24,39,0.92);border-radius:8px;border:1px solid #1E293B;overflow:hidden;display:grid;grid-template-rows:28px 1fr 34px}
+.rh{background:rgba(28,43,74,.9);padding:0 14px;font-size:10px;font-weight:700;color:#9DBFE8;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid #1E293B;display:flex;justify-content:space-between;align-items:center}
+.rh span{font-family:'Oswald',sans-serif;font-size:13px;color:#C8860A}
+.rb{display:grid;grid-template-columns:1fr 1fr}
+.ra{padding:8px 16px;border-right:1px solid #1E293B}
+.ra:last-child{border-right:none}
+.ra-nome{font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+.ra-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ra-row:last-child{margin-bottom:0}
+.ra-label{font-size:9px;color:#64748B;font-weight:700;text-transform:uppercase}
+.ra-val{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700}
+.rf{border-top:1px solid #1E293B;display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.rf-item{padding:4px 0;display:flex;flex-direction:column;justify-content:center;border-right:1px solid #1E293B}
+.rf-item:last-child{border-right:none}
+.rf-label{font-size:9px;color:#64748B;font-weight:700;text-transform:uppercase}
+.rf-val{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700}
+
+/* SDR CARDS */
+.sdrs{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:100%}
+.sc{background:rgba(17,24,39,.95);border-radius:10px;border:1px solid #1E293B;overflow:hidden;display:grid;grid-template-rows:34px 1fr}
+.sh{padding:0 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B;background:linear-gradient(135deg,rgba(28,43,74,.9),rgba(15,23,42,.9))}
+.sn{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;letter-spacing:3px}
+.st{font-size:9px;font-weight:700;padding:2px 10px;border-radius:20px;letter-spacing:1px;text-transform:uppercase}
+.sb{padding:6px 12px;display:flex;flex-direction:row;gap:10px;height:100%;align-items:stretch}
+
+.lig-col{display:flex;flex-direction:column;justify-content:center;padding-right:12px;border-right:1px solid #1E293B;min-width:190px;flex-shrink:0}
+.lig-n{font-family:'Oswald',sans-serif;font-size:46px;font-weight:700;line-height:1}
+.lig-m{font-size:10px;color:#475569;font-weight:600;margin-top:2px}
+.lig-f{font-size:13px;font-weight:700;margin-top:4px}
+
+.prog-col{display:flex;flex-direction:column;justify-content:center;padding-left:8px}
+.pl{display:flex;justify-content:space-between;margin-bottom:2px}
+.plt{font-size:9px;color:#475569;font-weight:700;text-transform:uppercase}
+.plp{font-size:13px;font-weight:700}
+.pw{height:8px;background:#1E293B;border-radius:4px;overflow:hidden;position:relative;margin-bottom:0}
+.pb{height:8px;border-radius:4px;transition:width 1s}
+.pm{position:absolute;top:0;width:2px;height:8px;background:rgba(255,255,255,.3)}
+
+.stats-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sb2{background:#0F172A;border-radius:8px;padding:6px 10px;border:1px solid #1E293B;display:grid;grid-template-rows:20px repeat(4,1fr)}
+.st2{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px;display:flex;align-items:center;gap:5px;grid-row:1}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sl{display:flex;justify-content:space-between;align-items:center}
+.sk{font-size:9px;color:#64748B;font-weight:600;text-transform:uppercase}
+.sv{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700}
+
+/* BOTTOM */
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:5px;height:78px}
+.meta-box{background:rgba(17,24,39,.8);border:1px solid #1E293B;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:22px 1fr}
+.mh{background:#C8860A;padding:0 14px;font-family:'Oswald',sans-serif;font-size:10px;font-weight:700;color:#fff;letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;justify-content:center}
+.mb2{display:grid;grid-template-columns:repeat(3,1fr)}
+.mi{text-align:center;padding:4px;border-right:1px solid #1E293B;display:flex;flex-direction:column;justify-content:center}
+.mi:last-child{border-right:none}
+.mil{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.min{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700}
+.mid{font-size:8px;color:#64748B}
+.mip{font-size:9px;font-weight:700}
+
+.eq-box{background:rgba(17,24,39,.8);border:1px solid #1E293B;border-radius:8px;overflow:hidden;display:grid;grid-template-rows:22px 1fr}
+.eh{background:rgba(28,43,74,.9);padding:0 14px;font-size:10px;font-weight:700;color:#9DBFE8;letter-spacing:2px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B}
+.ep{font-family:'Oswald',sans-serif;font-size:14px;color:#C8860A;font-weight:700}
+.eb{display:grid;grid-template-columns:repeat(4,1fr)}
+.ei{text-align:center;padding:4px;border-right:1px solid #1E293B;display:flex;flex-direction:column;justify-content:center}
+.ei:last-child{border-right:none}
+.eil{font-size:8px;font-weight:700;color:#64748B;text-transform:uppercase}
+.eiv{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700}
+.eis{font-size:8px;color:#475569}
+
+/* RODAPÉ */
+.rodape{border-radius:8px;display:flex;align-items:center;justify-content:center}
+.rt{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:#fff;letter-spacing:4px;text-transform:uppercase}
+
+/* POPUP */
+.pover{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;display:flex;align-items:center;justify-content:center}
+.pbox{background:#111827;border:2px solid #B91C1C;border-radius:14px;padding:32px 40px;max-width:560px;width:90%;text-align:center;box-shadow:0 0 80px rgba(185,28,28,.7);animation:pi .3s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pi{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.picon{font-size:48px;margin-bottom:14px}
+.ptitle{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:#F87171;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.pmsg{font-size:17px;color:#CBD5E1;line-height:1.8;margin-bottom:20px}
+.pmsg b{color:#FCD34D;font-size:20px;display:block}
+.pbtn{padding:10px 32px;background:#B91C1C;border-radius:8px;font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:#fff;letter-spacing:2px;cursor:pointer;border:none;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="loading">
+  <div class="spin"></div>
+  <div class="ltxt">Carregando...</div>
+  <div class="lsub" id="lsub">Conectando ao Google Sheets</div>
+</div>
+
+<div class="page" id="page" style="display:none">
+  <div id="s1"></div>
+  <div id="s2"></div>
+  <div id="s3" class="topo"></div>
+  <div id="s4" class="sdrs"></div>
+  <div id="s5" class="bottom"></div>
+  <div id="s6"></div>
+</div>
+
+<div id="pover" class="pover" style="display:none" onclick="fP()">
+  <div class="pbox" onclick="event.stopPropagation()">
+    <div class="picon">⚠️</div>
+    <div class="ptitle">Evolutivo não preenchido!</div>
+    <div class="pmsg" id="pmsg"></div>
+    <button class="pbtn" onclick="fP()">OK, entendido</button>
+  </div>
+</div>
+
+<script>
+const MESES=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+const MA=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const AG=['ANDREWS','TAIS'];
+const MO=1200,MP=1400,MG=1600;
+let D=[],AA=[],AT=[],LA=[],LT=[];
+let MA2=MESES[new Date().getMonth()];
+
+function du(mn,ano){
+  const h=new Date();h.setHours(0,0,0,0);
+  const f=new Date(ano,mn,0);f.setHours(23,59,59);
+  let c=0,d=new Date(h);
+  while(d<=f){if(d.getDay()!==0&&d.getDay()!==6)c++;d.setDate(d.getDate()+1);}
+  return c;
+}
+function pCSV(t){
+  return t.trim().split('\n').map(l=>{
+    const r=[];let c='',q=false;
+    for(let i=0;i<l.length;i++){
+      if(l[i]==='"'){q=!q;}
+      else if(l[i]===','&&!q){r.push(c.trim());c='';}
+      else c+=l[i];
+    }
+    r.push(c.trim());return r;
+  });
+}
+function nv(v){const x=parseFloat((v||'0').toString().replace(',','.').replace(/[^\d.-]/g,''));return isNaN(x)?0:x;}
+
+function gD(rows,ag,mes){
+  let in2=false;
+  for(const row of rows){
+    const a=(row[0]||'').replace(/\s/g,'').toUpperCase();
+    if(a.includes(ag)){in2=true;continue;}
+    if(in2){
+      const m=(row[0]||'').toUpperCase().trim();
+      const mm=MESES.find(x=>m.includes(x));
+      if(mm&&mm===mes){
+        const mr=nv(row[1]),ma=nv(row[2]),mn=nv(row[3]),mre=nv(row[4]),mns=nv(row[5]),mct=nv(row[6]);
+        const tr=nv(row[7]),ta=nv(row[8]),tn=nv(row[9]),tre=nv(row[10]),tns=nv(row[11]),tct=nv(row[12]);
+        return{mR:mr,mA:ma,mN:mn,mRe:mre,mNS:mns,mCT:mct,
+               tR:tr,tA:ta,tN:tn,tRe:tre,tNS:tns,tCT:tct,
+               tot:nv(row[13])||(mr+tr),tNS2:nv(row[15])||(mns+tns),tCT2:nv(row[16])||(mct+tct),
+               reun:(mre+tre)};
+      }
+      if(AG.some(x=>x!==ag&&a.includes(x)))in2=false;
+    }
+  }
+  return{mR:0,mA:0,mN:0,mRe:0,mNS:0,mCT:0,tR:0,tA:0,tN:0,tRe:0,tNS:0,tCT:0,tot:0,tNS2:0,tCT2:0,reun:0};
+}
+
+function gNivel(l){
+  if(l>=MG)return{n:'🥇 OURO',c:'#FCD34D',b:'rgba(180,83,9,0.2)'};
+  if(l>=MP)return{n:'🥈 PRATA',c:'#93C5FD',b:'rgba(37,99,235,0.2)'};
+  if(l>=MO)return{n:'🥉 BRONZE',c:'#FB923C',b:'rgba(154,52,18,0.2)'};
+  return{n:'EM PROGRESSO',c:'#F87171',b:'rgba(185,28,28,0.15)'};
+}
+
+function cHoje(rows,mn,ano){
+  const h=new Date();h.setHours(0,0,0,0);
+  const IG=['CANCELADA','AGUARDANDO','REMARCAR'];
+  let c=0;
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i];if(!r||r.length<3)continue;
+    if(IG.some(p=>r.join(' ').toUpperCase().includes(p)))continue;
+    for(let j=9;j<Math.min(r.length,13);j++){
+      const v=(r[j]||'').toString().trim();
+      const m=v.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
+      if(!m)continue;
+      const d2=new Date(m[3]?(parseInt(m[3])<100?2000+parseInt(m[3]):parseInt(m[3])):ano,parseInt(m[2])-1,parseInt(m[1]));
+      d2.setHours(0,0,0,0);
+      if(d2.getTime()===h.getTime()&&d2.getMonth()===mn-1){c++;break;}
+    }
+  }
+  return c;
+}
+
+function dAnt(){
+  const h=new Date();h.setHours(0,0,0,0);
+  const dw=h.getDay();
+  if(dw===0||dw===6)return null;
+  const a=new Date(h);
+  if(dw===1)a.setDate(a.getDate()-3);
+  else a.setDate(a.getDate()-1);
+  return a;
+}
+
+function vLig(rows,da){
+  for(let i=1;i<rows.length;i++){
+    const r=rows[i];if(!r||r.length<3)continue;
+    for(let j=0;j<3;j++){
+      const v=(r[j]||'').toString().trim();
+      const m=v.match(/(\d{1,2})[\/\-](\d{1,2})/);
+      if(!m)continue;
+      const cd=new Date(2026,parseInt(m[2])-1,parseInt(m[1]));cd.setHours(0,0,0,0);
+      if(cd.getTime()===da.getTime()){
+        const vals=[r[3],r[4],r[8],r[9]].map(x=>parseFloat((x||'0').toString().replace(',','.'))||0);
+        return vals.reduce((a,b)=>a+b,0)>0;
+      }
+    }
+  }
+  return false;
+}
+
+function vPop(){
+  const da=dAnt();if(!da)return;
+  const df=da.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const nao=[];
+  if(LA.length>1&&!vLig(LA,da))nao.push('ANDREWS');
+  if(LT.length>1&&!vLig(LT,da))nao.push('TAIS');
+  if(nao.length>0){
+    document.getElementById('pmsg').innerHTML=nao.map(x=>`<b>${x} não preencheu o evolutivo do dia ${df}</b>`).join('<br>');
+    document.getElementById('pover').style.display='flex';
+    setTimeout(()=>{fP();setTimeout(vPop,60000);},12000);
+  }
+}
+function fP(){document.getElementById('pover').style.display='none';}
+
+function render(){
+  const hj=new Date();
+  const ma=MESES[hj.getMonth()];
+  const mi=MESES.indexOf(MA2);
+  const dr=du(mi+1,2026);
+  const iu=dr<=1&&MA2===ma;
+  const ima=MA2===ma;
+  const df=hj.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  const hf=hj.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+  const mp=Math.round(MP/MG*100);
+  const cc=iu||(dr<=3&&ima)?'dn-red':dr===0?'dn-green':'dn-blue';
+  const cm=iu?'#F87171':dr<=3&&ima?'#FCD34D':'#9DBFE8';
+
+  const inf={};
+  for(const ag of AG){
+    const d=gD(D,ag,MA2);
+    d.tx=d.tot>0?Math.round((d.mA+d.tA)/d.tot*100):0;
+    d.niv=gNivel(d.tot);
+    inf[ag]=d;
+  }
+  const tEq=AG.reduce((a,ag)=>a+inf[ag].tot,0);
+  const tNS=AG.reduce((a,ag)=>a+inf[ag].tNS2,0);
+  const tCT=AG.reduce((a,ag)=>a+inf[ag].tCT2,0);
+  const tReun=AG.reduce((a,ag)=>a+inf[ag].reun,0);
+  const pEq=Math.min(100,Math.round(tEq/(MP*2)*100));
+  const fEq=Math.max(0,MP*2-tEq);
+  const cEq=pEq>=100?'#4ADE80':pEq>=70?'#60A5FA':pEq>=40?'#FCD34D':'#F87171';
+  const rHA=cHoje(AA,mi+1,2026);
+  const rHT=cHoje(AT,mi+1,2026);
+
+  // S1 HEADER
+  document.getElementById('s1').innerHTML=`<div class="header">
+    <div class="h-brand"><b>BRASIL</b>CADASTRO</div>
+    <div class="h-mid"><div class="h-op">OPERAÇÃO SDR 2026</div><div class="h-sub">${MA2}</div></div>
+    <div class="h-right"><div class="h-data">${df}</div><button class="h-btn" onclick="load()">↻ Atualizar</button></div>
+  </div>`;
+
+  // S2 MES
+  document.getElementById('s2').innerHTML=`<div class="mes-bar">${MESES.map((m,i)=>`<button class="mb${m===MA2?' on':''}" onclick="cm2('${m}')">${MA[i]}</button>`).join('')}</div>`;
+
+  // S3 TOPO
+  document.getElementById('s3').innerHTML=`
+    <div class="dias-box">
+      <div class="dias-label">${ima?'DIAS ÚTEIS RESTANTES':'MÊS: '+MA2}</div>
+      <div class="dias-num ${cc}">${dr}</div>
+      <div class="dias-sub">DIAS ÚTEIS ATÉ O FIM DO MÊS</div>
+      <div class="dias-msg blink" style="color:${cm}">${iu?'⚡ ÚLTIMO DIA — BORA!':dr<=3&&ima?'🔥 RETA FINAL!':'📅 '+df}</div>
+    </div>
+    <div class="reun-box">
+      <div class="rh"><span>REUNIÕES AGENDADAS</span><span>${MA2} 2026</span></div>
+      <div class="rb">
+        <div class="ra">
+          <div class="ra-nome" style="color:#C8860A">ANDREWS</div>
+          <div class="ra-row"><span class="ra-label">Hoje (${hf})</span><span class="ra-val" style="color:#FCD34D">${rHA}</span></div>
+          <div class="ra-row"><span class="ra-label">Total ${MA2}</span><span class="ra-val" style="color:#60A5FA">${inf['ANDREWS'].reun}</span></div>
+        </div>
+        <div class="ra">
+          <div class="ra-nome" style="color:#60A5FA">TAIS</div>
+          <div class="ra-row"><span class="ra-label">Hoje (${hf})</span><span class="ra-val" style="color:#FCD34D">${rHT}</span></div>
+          <div class="ra-row"><span class="ra-label">Total ${MA2}</span><span class="ra-val" style="color:#60A5FA">${inf['TAIS'].reun}</span></div>
+        </div>
+      </div>
+      <div class="rf">
+        <div class="rf-item"><div class="rf-label">EQUIPE HOJE</div><div class="rf-val" style="color:#FCD34D">${rHA+rHT}</div></div>
+        <div class="rf-item"><div class="rf-label">TOTAL MÊS</div><div class="rf-val" style="color:#60A5FA">${tReun}</div></div>
+      </div>
+    </div>`;
+
+  // S4 SDR CARDS
+  document.getElementById('s4').innerHTML=AG.map((ag,idx)=>{
+    const d=inf[ag];
+    const pt=Math.min(100,Math.round(d.tot/MP*100));
+    const pb=Math.min(100,Math.round(d.tot/MG*100));
+    const fl=Math.max(0,MP-d.tot);
+    const fo=Math.max(0,MG-d.tot);
+    const cor=pt>=100?'#4ADE80':pt>=70?'#60A5FA':pt>=40?'#FCD34D':'#F87171';
+    const nc=idx===0?'#C8860A':'#60A5FA';
+    return`<div class="sc">
+      <div class="sh">
+        <div class="sn" style="color:${nc}">${ag}</div>
+        <span class="st" style="background:${d.niv.b};color:${d.niv.c}">${d.niv.n}</span>
+      </div>
+      <div class="sb">
+        <div class="lig-col">
+          <div class="lig-n" style="color:${cor}">${d.tot.toLocaleString('pt-BR')}</div>
+          <div class="lig-m">prata: ${MP.toLocaleString('pt-BR')} | ouro: ${MG.toLocaleString('pt-BR')}</div>
+          <div class="lig-f" style="color:${fl>0?'#F87171':'#4ADE80'}">${fl>0?'falta '+fl.toLocaleString('pt-BR'):fo>0?'falta '+fo.toLocaleString('pt-BR')+' p/ ouro':'🏆 prata!'}</div>
+          <div style="margin-top:8px">
+            <div class="pl"><span class="plt">progresso</span><span class="plp" style="color:${cor}">${pt}%</span></div>
+            <div class="pw"><div class="pb" style="width:${pb}%;background:${cor}"></div><div class="pm" style="left:${mp}%"></div></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:1">
+          <div class="sb2">
+            <div class="st2" style="color:#4ADE80"><span class="dot" style="background:#4ADE80"></span>MANHÃ</div>
+            <div class="sl"><span class="sk">Realizadas</span><span class="sv" style="color:#4ADE80">${d.mR}</span></div>
+            <div class="sl"><span class="sk">Atendidas</span><span class="sv" style="color:#86EFAC">${d.mA}</span></div>
+            <div class="sl"><span class="sk">No-Show</span><span class="sv" style="color:#F87171">${d.mNS}</span></div>
+            <div class="sl"><span class="sk">Contratos</span><span class="sv" style="color:#4ADE80">${d.mCT}</span></div>
+          </div>
+          <div class="sb2">
+            <div class="st2" style="color:#60A5FA"><span class="dot" style="background:#60A5FA"></span>TARDE</div>
+            <div class="sl"><span class="sk">Realizadas</span><span class="sv" style="color:#60A5FA">${d.tR}</span></div>
+            <div class="sl"><span class="sk">Atendidas</span><span class="sv" style="color:#93C5FD">${d.tA}</span></div>
+            <div class="sl"><span class="sk">No-Show</span><span class="sv" style="color:#F87171">${d.tNS}</span></div>
+            <div class="sl"><span class="sk">Contratos</span><span class="sv" style="color:#4ADE80">${d.tCT}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // S5 BOTTOM
+  document.getElementById('s5').innerHTML=`
+    <div class="meta-box">
+      <div class="mh">POLÍTICA DE METAS — SDR 2026</div>
+      <div class="mb2">
+        <div class="mi"><div class="mil" style="color:#FB923C">🥉 BRONZE</div><div class="min" style="color:#FB923C">1.200</div><div class="mid">lig · 16 reuniões</div><div class="mip" style="color:#FB923C">~R$ 400/mês</div></div>
+        <div class="mi"><div class="mil" style="color:#93C5FD">🥈 PRATA</div><div class="min" style="color:#93C5FD">1.400</div><div class="mid">lig · 20 reuniões</div><div class="mip" style="color:#93C5FD">~R$ 1.000/mês</div></div>
+        <div class="mi"><div class="mil" style="color:#FCD34D">🥇 OURO</div><div class="min" style="color:#FCD34D">1.600</div><div class="mid">lig · 25 reuniões</div><div class="mip" style="color:#FCD34D">~R$ 2.200/mês</div></div>
+      </div>
+    </div>
+    <div class="eq-box">
+      <div class="eh"><span>EQUIPE — ${MA2}</span><span class="ep">${pEq}% DA META</span></div>
+      <div class="eb">
+        <div class="ei"><div class="eil">Total Lig.</div><div class="eiv" style="color:${cEq}">${tEq.toLocaleString('pt-BR')}</div><div class="eis">meta ${(MP*2).toLocaleString('pt-BR')}</div></div>
+        <div class="ei"><div class="eil">Falta</div><div class="eiv" style="color:${fEq>0?'#F87171':'#4ADE80'}">${fEq.toLocaleString('pt-BR')}</div><div class="eis">${fEq===0?'batida!':'ligações'}</div></div>
+        <div class="ei"><div class="eil">No-Show</div><div class="eiv" style="color:#F87171">${tNS}</div><div class="eis">total</div></div>
+        <div class="ei"><div class="eil">Contratos</div><div class="eiv" style="color:#4ADE80">${tCT}</div><div class="eis">fechados</div></div>
+      </div>
+    </div>`;
+
+  // S6 RODAPÉ
+  document.getElementById('s6').innerHTML=`<div class="rodape" style="background:${iu?'#991B1B':fEq===0?'#166534':'rgba(28,43,74,0.9)'}"><div class="rt">${iu?'⚡ ÚLTIMO DIA — BORA EQUIPE! #VAMOOOO':fEq===0?'🏆 META BATIDA! PARABÉNS EQUIPE!':'FALTAM '+fEq.toLocaleString('pt-BR')+' LIGAÇÕES — VAMOS!'}</div></div>`;
+
+  document.getElementById('loading').style.display='none';
+  document.getElementById('page').style.display='grid';
+  vPop();
+}
+
+function cm2(m){MA2=m;render();}
+
+async function fCSV(p){
+  const r=await fetch(p);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();
+  if(!t||t.length<10)throw new Error('vazio');
+  return pCSV(t);
+}
+
+async function load(){
+  document.getElementById('loading').style.display='flex';
+  document.getElementById('page').style.display='none';
+  try{
+    document.getElementById('lsub').textContent='Carregando resumo...';
+    D=await fCSV('/api/resumo');
+    try{AA=await fCSV('/api/age-andrews');}catch(e){AA=[];}
+    try{AT=await fCSV('/api/age-tais');}catch(e){AT=[];}
+    try{LA=await fCSV('/api/lig-andrews');}catch(e){LA=[];}
+    try{LT=await fCSV('/api/lig-tais');}catch(e){LT=[];}
+    render();
+  }catch(e){
+    document.getElementById('lsub').textContent='Erro: '+e.message+' — tentando...';
+    setTimeout(load,5000);
+  }
+}
+
+setInterval(load,5*60*1000);
+setInterval(async()=>{
+  try{LA=await fCSV('/api/lig-andrews');}catch(e){}
+  try{LT=await fCSV('/api/lig-tais');}catch(e){}
+  vPop();
+},5*60*1000);
+
+load();
+</script>
+</body>
+</html>
