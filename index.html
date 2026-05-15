@@ -424,8 +424,15 @@ function render(){
 
 function cm2(m){MA2=m;render();}
 
-async function fCSV(p){
-  const r=await fetch(p);
+const URLS={
+  resumo:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIgwtSB65YK0MV7JghRo8x7aENhpirk1xjeZ7zOKVJX7gyjO7FKFV-vbo0-lQ1eVDYOURgl1nWe2fZ/pub?output=csv',
+  ageAnd:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIgwtSB65YK0MV7JghRo8x7aENhpirk1xjeZ7zOKVJX7gyjO7FKFV-vbo0-lQ1eVDYOURgl1nWe2fZ/pub?gid=173269783&single=true&output=csv',
+  ageTais:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIgwtSB65YK0MV7JghRo8x7aENhpirk1xjeZ7zOKVJX7gyjO7FKFV-vbo0-lQ1eVDYOURgl1nWe2fZ/pub?gid=852716992&single=true&output=csv',
+  ligAnd:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIgwtSB65YK0MV7JghRo8x7aENhpirk1xjeZ7zOKVJX7gyjO7FKFV-vbo0-lQ1eVDYOURgl1nWe2fZ/pub?gid=1392137174&single=true&output=csv',
+  ligTais:'https://docs.google.com/spreadsheets/d/e/2PACX-1vSIgwtSB65YK0MV7JghRo8x7aENhpirk1xjeZ7zOKVJX7gyjO7FKFV-vbo0-lQ1eVDYOURgl1nWe2fZ/pub?gid=326896229&single=true&output=csv'
+};
+async function fCSV(url){
+  const r=await fetch(url);
   if(!r.ok)throw new Error('HTTP '+r.status);
   const t=await r.text();
   if(!t||t.length<10)throw new Error('vazio');
@@ -437,11 +444,11 @@ async function load(){
   document.getElementById('page').style.display='none';
   try{
     document.getElementById('lsub').textContent='Carregando resumo...';
-    D=await fCSV('/api/resumo');
-    try{AA=await fCSV('/api/age-andrews');}catch(e){AA=[];}
-    try{AT=await fCSV('/api/age-tais');}catch(e){AT=[];}
-    try{LA=await fCSV('/api/lig-andrews');}catch(e){LA=[];}
-    try{LT=await fCSV('/api/lig-tais');}catch(e){LT=[];}
+    D=await fCSV(URLS.resumo);
+    try{AA=await fCSV(URLS.ageAnd);}catch(e){AA=[];}
+    try{AT=await fCSV(URLS.ageTais);}catch(e){AT=[];}
+    try{LA=await fCSV(URLS.ligAnd);}catch(e){LA=[];}
+    try{LT=await fCSV(URLS.ligTais);}catch(e){LT=[];}
     render();
   }catch(e){
     document.getElementById('lsub').textContent='Erro: '+e.message+' — tentando...';
@@ -451,8 +458,8 @@ async function load(){
 
 setInterval(load,5*60*1000);
 setInterval(async()=>{
-  try{LA=await fCSV('/api/lig-andrews');}catch(e){}
-  try{LT=await fCSV('/api/lig-tais');}catch(e){}
+  try{LA=await fCSV(URL_LIG_AND);}catch(e){}
+  try{LT=await fCSV(URL_LIG_TAIS);}catch(e){}
   vPop();
 },5*60*1000);
 
